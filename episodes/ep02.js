@@ -21,6 +21,7 @@ const br="<br>";
 const SMOOTHIE=spr("boy_smoothie.png",2,40,60,1.5,undefined,"The Boy with a strawberry smoothie"); // van-run return beat (e2_07's stage prop slot is taken by fx_roaches)
 registerEpisode({
 id:"ep02",title:"Under the Slab",week:2,schema:1,release:"2026-10-18", // Live since 2026-10-18. Must match episodes/index.js.
+brandMark:"mark_plumbpetin_teardrop.png", // teardrop PlumbPetin mark by the title (Piquin, Nov 29): Art's title mark mark_plumbpetin_teardrop-v1 (10x8, shown 20x16), shared with Ep6
 start:{scene:"e2_01",P:18,R:50,T:60,flags:{}},
 meters:["P","R","T"],
 meterLabels:{P:"Water under the slab"},

@@ -25,7 +25,8 @@ const LITTER=spr("prop_kitty_litter.png",1,24,32,1.5,undefined,"Bag of kitty lit
 const GEYSER=spr("fx_sediment_geyser.png",2,64,64,1.5,undefined,"Brown sediment geyser");
 const br="<br>";
 registerEpisode({
-id:"ep04",title:"No Hot Water",week:4,schema:1,release:"2026-11-06T08:00-06:00", // PLACEHOLDER GATE, NOT FINAL: release date TBD (spec). Must match episodes/index.js.
+id:"ep04",title:"No Hot Water",week:4,schema:1,release:"2026-11-06T08:00-06:00", // released Nov 6, 2026, 08:00 CT. Must match episodes/index.js.
+brandMark:"mark_plumbpetin_teardrop.png", // teardrop PlumbPetin mark by the title (Piquin, Nov 29): Art's title mark mark_plumbpetin_teardrop-v1 (10x8, shown 20x16), shared with Ep6
 start:{scene:"e4_01",P:20,R:50,T:60,flags:{}},
 meters:["P","R","T"],
 meterLabels:{P:"Tank pressure"},

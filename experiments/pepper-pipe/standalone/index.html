@@ -17,7 +17,9 @@
  const LV=[{id:"ep02",name:"Ep2 Slab",rel:"",b:"At Ms. Reyes’s slab job, Pete sends the Boy to the van for a bucket, chisel and dust mask. 30–45 seconds, grab the chilies."},
   {id:"ep03",name:"Ep3 Haunted",rel:"",b:"Walt’s mystery leak. Pete needs a drywall saw, inspection light and shop vac from the van."},
   {id:"ep04",name:"Ep4 Alley",rel:"2026-11-06T08:00:00-06:00",b:"Gloria’s water heater. Pete needs the element tester from the van."},
-  {id:"ep05",name:"Ep5 Hold",rel:"2026-11-11T08:00:00-06:00",b:"Hold, Please. Run the driveway job site to the van on the beat of the hold music."}];
+  {id:"ep05",name:"Ep5 Hold",rel:"2026-11-11T08:00:00-06:00",b:"Hold, Please. Run the driveway job site to the van on the beat of the hold music."},
+  // Hatch Run unlocks with Ep6: Nov 30, 2026, 08:00 CT. Must match episodes/index.js ep06.
+  {id:"ep06",name:"Ep6 Hatch",rel:"2026-11-30T08:00:00-06:00",b:"Catty-Corner. The Boy forgot the new shoe and gasket: run Mr. Odell’s side yard at dusk to the back-bedroom window. Sprinklers pop on the beat."}];
  const dev=q.get("dev")==="1",open=LV.filter(l=>dev||!l.rel||Date.now()>=Date.parse(l.rel));
  let cur=(open.find(l=>l.id===q.get("level"))||open[open.length-1]).id;
  function pick(id){cur=id;const l=LV.find(x=>x.id===id);blurb.textContent=l.b;for(const b of lv.children)b.setAttribute("aria-pressed",String(b.dataset.id===id));}

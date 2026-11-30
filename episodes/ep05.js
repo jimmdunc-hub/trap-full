@@ -21,6 +21,7 @@ const CARD=spr("prop_dale_card.png",1,48,16,2,undefined,"Dale's business card");
 const br="<br>";
 registerEpisode({
 id:"ep05",title:"Hold, Please",week:5,schema:1,release:"2026-11-11T08:00-06:00", // Must match episodes/index.js.
+brandMark:"mark_plumbpetin_teardrop.png", // teardrop PlumbPetin mark by the title (Piquin, Nov 29): Art's title mark mark_plumbpetin_teardrop-v1 (10x8, shown 20x16), shared with Ep6
 start:{scene:"e5_01",P:20,R:50,T:64,flags:{}},
 meters:["P","R","T"],
 meterLabels:{P:"Water in the ceiling",T:"Time to dinner"},

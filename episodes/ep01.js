@@ -1,6 +1,7 @@
 // TRAP FULL — Episode 1: "It's Just a Hose Bib". Data only (schema 1, docs/episode-schema.md); engine is index.html.
 registerEpisode({
 id:"ep01",title:"It's Just a Hose Bib",week:1,schema:1,release:"2026-10-16",
+brandMark:"mark_plumbpetin_teardrop.png", // teardrop PlumbPetin mark by the title (Piquin, Nov 29): Art's title mark mark_plumbpetin_teardrop-v1 (10x8, shown 20x16), shared with Ep6
 start:{scene:"e1_01",P:15,R:50,T:60,flags:{}},
 meters:["P","R","T"],
 meterLabels:{P:"Water in the wall"},

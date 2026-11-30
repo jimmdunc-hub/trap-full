@@ -20,6 +20,7 @@ const DRIP=spr("fx_drip.png",4,8,16,2,undefined,"Drip");
 const br="<br>";
 registerEpisode({
 id:"ep03",title:"Mystery Leak",week:3,schema:1,release:"2026-10-23T08:00-05:00", // Halloween gate, Fri Oct 23 8:00 AM CT (regular Friday slot). Must match episodes/index.js.
+brandMark:"mark_plumbpetin_teardrop.png", // teardrop PlumbPetin mark by the title (Piquin, Nov 29): Art's title mark mark_plumbpetin_teardrop-v1 (10x8, shown 20x16), shared with Ep6
 start:{scene:"e3_01",P:30,R:50,T:60,flags:{}},
 meters:["P","R","T"],
 meterLabels:{P:"Water in the wall"},
