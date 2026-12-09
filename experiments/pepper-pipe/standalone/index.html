@@ -19,7 +19,9 @@
   {id:"ep04",name:"Ep4 Alley",rel:"2026-11-06T08:00:00-06:00",b:"Gloria’s water heater. Pete needs the element tester from the van."},
   {id:"ep05",name:"Ep5 Hold",rel:"2026-11-11T08:00:00-06:00",b:"Hold, Please. Run the driveway job site to the van on the beat of the hold music."},
   // Hatch Run unlocks with Ep6: Nov 30, 2026, 08:00 CT. Must match episodes/index.js ep06.
-  {id:"ep06",name:"Ep6 Hatch",rel:"2026-11-30T08:00:00-06:00",b:"Catty-Corner. The Boy forgot the new shoe and gasket: run Mr. Odell’s side yard at dusk to the back-bedroom window. Sprinklers pop on the beat."}];
+  {id:"ep06",name:"Ep6 Hatch",rel:"2026-11-30T08:00:00-06:00",b:"Catty-Corner. The Boy forgot the new shoe and gasket: run Mr. Odell’s side yard at dusk to the back-bedroom window. Sprinklers pop on the beat."},
+  // Alley Run unlocks with Ep7. Unlocks Dec 9, 2026, 08:00 CT. Must match episodes/index.js ep07.
+  {id:"ep07",name:"Ep7 Alley Run",rel:"2026-12-09T08:00:00-06:00",b:"The Ride-Along. Pete needs one wax ring and two closet bolts: run the alley behind Mrs. Garza’s taco shop to the van. Mind the dolly and the pigeon."}];
  const dev=q.get("dev")==="1",open=LV.filter(l=>dev||!l.rel||Date.now()>=Date.parse(l.rel));
  let cur=(open.find(l=>l.id===q.get("level"))||open[open.length-1]).id;
  function pick(id){cur=id;const l=LV.find(x=>x.id===id);blurb.textContent=l.b;for(const b of lv.children)b.setAttribute("aria-pressed",String(b.dataset.id===id));}

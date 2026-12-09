@@ -44,7 +44,7 @@ header h1{font-size:1.1rem;letter-spacing:.08em;color:var(--good);flex:1}
 #stage.hasprop #pipe{display:none}
 #stage.nobg{aspect-ratio:auto;height:120px}
 #stage.nobg.tallart{aspect-ratio:16/9;height:auto}
-#stage.endcard img.bg{top:8px;bottom:auto;height:auto}
+#stage.endcard img.bg{top:8px;bottom:auto;height:auto}#stage.endcard #ov{top:8px!important;height:auto!important;aspect-ratio:320/180}
 #stage.art.cleanwater #water{background:url(assets/img/water_overlay.png) 0 0/100% 400% repeat-x,rgba(70,130,190,.25);filter:hue-rotate(110deg) saturate(.55);opacity:.55}
 #stage .who.low{top:auto;bottom:6px}
 #ov{position:absolute;display:none;background-size:100% 100%;image-rendering:pixelated;pointer-events:none}
@@ -648,7 +648,10 @@ const PEPPER_HOOKS={
   drink:"...and the Boy comes back with a cardboard cabinet box \"for the drip.\" Rick is not amused.",fellText:"(Straight into the trench.) "},
  ep06:{scene:"e6_03",choice:0,level:"ep06",rescue:false,highR:true,label:" (Hatch Run 🌶)",
   high:"Hatch Run {n}/{t}: the Boy beats every sprinkler to the back-bedroom window and puts the shoe and gasket right in Pete's palm. (+3 Patience)",
-  drink:"...and the shoe comes through the window with a sprinkler's worth of yard on it. Mr. Odell hands him a towel and looks at his carpet.",fellText:"(Straight into the flower bed.) "}};
+  drink:"...and the shoe comes through the window with a sprinkler's worth of yard on it. Mr. Odell hands him a towel and looks at his carpet.",fellText:"(Straight into the flower bed.) "},
+ ep07:{scene:"e7_09",choice:0,level:"ep07",rescue:false,highR:true,label:" (Alley Run 🌶)",
+  high:"Alley Run {n}/{t}: the {boy} dodges the dolly, outwalks the pigeon and is back with the wax ring and the bolts before Mrs. Garza finishes her sentence. (+3 Patience)",
+  drink:"...and the {boy} comes back with the right parts and a horchata \"for the wax ring.\" Mrs. Garza is not amused.",fellText:"(Off the loading dock.) "}};
 let pepperAdj=null,pepperActive=false,pepperTok=0;
 function pepperHook(){return PEPPER&&EP&&Object.hasOwn(PEPPER_HOOKS,EP.id)?PEPPER_HOOKS[EP.id]:null;}
 function isPepperChoice(i){const h=pepperHook();return !!h&&st&&st.scene===h.scene&&i===h.choice;}
@@ -803,7 +806,7 @@ function drawStage(sc){
    const el=document.createElement("div");el.className="dc";const fn=d[6]>1?d[6]:1,fr=d[5]|0;el.style.backgroundImage="url(assets/img/"+d[0]+")";el.style.backgroundSize=(fn*100)+"% 100%";
    if(fn===2&&fr<0)el.classList.add("anim");else if(fn===4&&fr<0)el.classList.add("anim4");else el.style.backgroundPosition=(fn>1?Math.max(0,Math.min(fn-1,fr))/(fn-1)*100:0)+"% 0";
    el.style.left=(d[1]/320*100)+"%";el.style.top=(d[2]/180*100)+"%";el.style.width=(d[3]/320*100)+"%";el.style.height=(d[4]/180*100)+"%";dce.appendChild(el);});}
- $("who").classList.toggle("low",!sc.end&&(!!ovd||(S.whoLow||[]).indexOf(sc.bg)>=0)&&(S.whoHigh||[]).indexOf(sid)<0);// stage.whoHigh: scenes that keep the speaker label top-right (Ep6: it covered Pete at the hatch)
+ $("who").classList.toggle("low",!sc.end&&(!!ovd||(S.whoLow||[]).indexOf(sc.bg)>=0||(S.whoLow||[]).indexOf(sid)>=0)&&(S.whoHigh||[]).indexOf(sid)<0);// stage.whoLow: bg names or scene ids that put the speaker label bottom-right; stage.whoHigh: scenes that keep it top-right (Ep6: it covered Pete at the hatch)
  const ps=st.panel?sceneById[st.panel]:sc;const ptxt=ps&&(ps.entryPanel&&st.panel?ps.entryPanel.text:panelText(ps,ps))||"";
  const dc=$("dcardSpr");
  if(dc){const show=art&&!sc.end&&String(ptxt).indexOf("{card}")>=0;dc.style.display=show?"block":"none";if(show&&spr.card)dc.style.backgroundImage="url(assets/img/"+spr.card+")";}
@@ -1232,7 +1235,29 @@ function verify(id){if(!epOf(id))return {ep:id,ok:false,error:"not loaded"};useE
   decisionsInRange:rangeOk,routesOk:routesOk,routeMiss:routeMiss,routeLengths:routeLengths,tipKeysMissing:tipKeysMissing,tipClashes:tipClashes,licensedWarnings:licensedWarnings,licensedFails:licensedFails,
   gasRepairChoices:gasRepair,brandHits:brandHits,
   realPlay:{states:states,cap:CAP,capped:states>=CAP,endingsReached:Object.keys(realEnd).sort(),scenesReached:Object.keys(realScene).length,unplayedScenes:unplayed}};
+ // Small-sample ending distribution (default 1000 plays, ?n= up to 10000). Counts only. Informational: not part of ok.
+ const SN=Math.min(10000,Math.max(1,parseInt(params.get("n"),10)||1000));
+ try{res.sample={n:SN,random:samplePlays(SN,{mode:"RND",rnd:mc32(0x7A5F01),flags:V.sampleFlags}),sensible:samplePlays(SN,{mode:"SEN",rnd:mc32(0x7A5F02),flags:V.sampleFlags})};}catch(e){res.sample={n:SN,error:String(e&&e.message||e)};}
  return res;}
+
+// ---------- sample plays (shared by ?verify=1 and tools/sim.js) ----------
+// Small Monte Carlo on the real engine. Only counts are kept (plain objects), never a per-play array, so memory stays flat for any n.
+// Browser ?verify=1 caps n at 10000. The 100k run is tools/sim.js in plain node (cloud agent or turdboi2 only, never the shared box).
+function mc32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function samplePlays(n,o){o=o||{};const rnd=o.rnd||Math.random,mode=o.mode||"RND",fl=o.flags||[],C="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+ const out={n:n,mode:mode,endings:{},hacks:{},flags:{},collected:0,stuck:0,avgP:0};let P=0;
+ const timeout=window.ui3Timeout||function(s,sc){const t=sc&&sc.timed;if(!t)return;const e=t.effects||{};["P","R","T"].forEach(function(k){if(e[k])s[k]=Math.max(0,Math.min(100,s[k]+e[k]));});s.flags[t.flag||"froze"]=true;};
+ for(let i=0;i<n;i++){let seed="";for(let j=0;j<6;j++)seed+=C[Math.floor(rnd()*C.length)];const s=freshState(seed);enterScene(s,s.scene,[]);
+  for(let k=0;k<60;k++){const sc=sceneById[s.scene];if(!sc||sc.end)break;const av=[];(sc.choices||[]).forEach(function(c,j){if(meets(c.requires,s)&&(!c.showIf||meets(c.showIf,s)))av.push(j);});if(!av.length)break;
+   if(sc.timed&&!s.flags[sc.timed.flag||"froze"]&&rnd()<0.2)timeout(s,sc);
+   const cr=av.filter(function(j){return sc.choices[j].correct;});
+   const pick=(mode!=="RND"&&cr.length&&rnd()<(mode==="ALW"?1:0.85))?cr[Math.floor(rnd()*cr.length)]:av[Math.floor(rnd()*av.length)];
+   s.panel=null;applyChoice(s,sc.choices[pick],[],pick);}
+  const end=sceneById[s.scene]&&sceneById[s.scene].end;if(!end)out.stuck++;
+  out.endings[s.scene]=(out.endings[s.scene]||0)+1;if(s.collected)out.collected++;const h=s.dalehacks||0;out.hacks[h]=(out.hacks[h]||0)+1;P+=s.P;
+  for(let j=0;j<fl.length;j++)if(s.flags[fl[j]])out.flags[fl[j]]=(out.flags[fl[j]]||0)+1;}
+ out.avgP=+(P/n).toFixed(1);return out;}
+window.__TRAP_SAMPLE=samplePlays;window.__TRAP_MC32=mc32;
 
 // ---------- boot ----------
 function loadEpisodes(done){const dev=params.get("dev")==="1";

@@ -14,7 +14,7 @@ const MERCH_LINK="https://petinplumbco.myshopify.com/?utm_source=pepperrun&utm_m
 const PW=28,PH=54,VIEW_W=960,VIEW_H=540,TIME_LIMIT=45;
 const KEYS={left:["ArrowLeft","KeyA"],right:["ArrowRight","KeyD"],jump:["ArrowUp","KeyW","Space"],drop:["ArrowDown","KeyS"]};
 // --- one short level (Ep2, Ms. Reyes’s job): her front step -> hedges, ladder racks, cooler lid -> the van's tool bin ---
-function level(name){if(name==="ep03")return levelEp03();if(name==="ep04")return levelEp04();if(name==="ep05")return levelEp05();if(name==="ep06")return levelEp06();
+function level(name){if(name==="ep03")return levelEp03();if(name==="ep04")return levelEp04();if(name==="ep05")return levelEp05();if(name==="ep06")return levelEp06();if(name==="ep07")return levelEp07();
  const S=[],C=[];let id=0;const s=(x,y,w,h,o)=>S.push({id:"s"+(id++),x,y,w,h,oneWay:!!o});
  s(0,430,520,110);            // driveway start
  s(600,430,360,110);          // gap 1 (hedge)
@@ -124,6 +124,20 @@ function levelEp06(){
  H.push({id:"hose",x:1342,y:422,w:36,h:8});              // hazard_hose_coil: static trip, always on (time only)
  return {width:1600,height:VIEW_H,killY:600,spawn:{x:60,y:370},solids:S,coins:C,hazards:H,goal:{x:1450,y:330,w:110,h:100},theme:"hatch",
   sprinklers:SP,hose:{x:1340,y:420},possum:{x0:640,x1:860,y:406,period:9},bushes:[120,340,660,940,1180,1340],van:{x:-60,y:330},win:{x:1410,y:270}};}
+// --- Ep7 "Alley Run" (behind Mrs. Garza's taco shop, 10:45 AM): Pete needs one wax ring and two closet bolts, so the Boy runs
+// shop back door -> PlumbPetin van. Art: assets/pepperrun/ep7 (TRAP FULL Art concepts pr7_*: alley tiles, pallet plank, tortilla boxes,
+// grease barrel, dolly, pigeon). Not beat-tied. Rolling delivery dolly = bump (time only); pigeon = time cost only (slows him while it
+// struts across, never a hit, never stompable); grease barrels are lidded scenery. Two loading-dock gaps are the pits. 6 chilies (high at 5).
+// Ep7 parallax (sky/far/mid, all tile at 380), shop back door and goal van: assets/pepperrun/ep7 (TRAP FULL Art final candidate). Flat shapes only if a file fails to load.
+function levelEp07(){
+ const S=[],C=[];let id=0;const s=(x,y,w,h,o,k)=>S.push({id:"s"+(id++),x,y,w,h,oneWay:!!o,kind:k||""});
+ s(0,430,600,110);s(680,430,420,110);s(1170,430,430,110);   // alley asphalt; the gaps are loading-dock drops
+ s(380,390,40,40,false,"boxes");s(960,350,40,80,false,"boxes2"); // tortilla box stacks, solid (one and two high)
+ s(540,350,120,14,true,"plank");s(780,300,120,14,true,"plank");s(1070,340,120,14,true,"plank"); // pallet planks
+ [[250,390],[600,310],[840,250],[980,310],[1130,300],[1320,395]].forEach(q=>C.push({id:"c"+C.length,x:q[0],y:q[1]}));
+ const H=[{id:"dolly",x:704,y:406,w:24,h:24}];               // x follows the rolling dolly every step (dollyAt)
+ return {width:1600,height:VIEW_H,killY:600,spawn:{x:60,y:370},solids:S,coins:C,hazards:H,goal:{x:1430,y:330,w:110,h:100},theme:"taco",
+  dolly:{x0:700,x1:900,y:398,period:4.2},possum:{x0:1190,x1:1360,y:414,period:7},barrels:[250,1250],door:{x:0,y:270},van:{x:1400,y:326}};}
 /* Hold-music loop: original chiptune bossa-style pattern written for this game (no licensed or copyrighted melody). WebAudio only, no files.
    8th-note grid (0.3125 s), 64 steps per loop; bars 4 and 8 play the "your call is important" stinger (chime phrase, no beat beeps). */
 function holdMusic(PT){PT=PT||{};const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;let ac;try{ac=new AC();}catch(e){return null;}
@@ -174,13 +188,15 @@ function css(){if(document.getElementById("pepperRunCss"))return;const st=docume
  "#pepperRun button.on{background:#ef4b3a;border-color:#fff3e4}#pepperRun .pr-skip{background:#2a2318;border-color:#d7c07a;color:#d7c07a}"+
  "#pepperRun .pr-merch{display:flex;align-items:center;justify-content:center;min-height:52px;width:100%;max-width:420px;box-sizing:border-box;border-radius:10px;background:#e0a33a;color:#12100c;font-weight:700;text-decoration:none;flex:none}"+
  "#pepperRun .pr-end{font-size:1.05rem;text-align:center;max-width:520px}";document.head.appendChild(st);}
-function start(opts){opts=opts||{};const L=level(opts.level);const HW=L.theme==="halloween",AL=L.theme==="alley",HO=L.theme==="hold",HT=L.theme==="hatch",BEATY=HO||HT;const total=L.coins.length;const done=typeof opts.onDone==="function"?opts.onDone:function(){};
+function start(opts){opts=opts||{};const L=level(opts.level);const HW=L.theme==="halloween",AL=L.theme==="alley",HO=L.theme==="hold",HT=L.theme==="hatch",TC=L.theme==="taco",BEATY=HO||HT;const total=L.coins.length;const done=typeof opts.onDone==="function"?opts.onDone:function(){};
  if(document.getElementById("pepperRun"))return false;// one run at a time: false = refused
  if(opts.forceResult!==undefined&&opts.forceResult!==null&&opts.forceResult!==""){const r=forced(String(opts.forceResult),total);setTimeout(()=>done(r),0);return r;}
  css();const base=opts.assetBase===undefined?"assets/img/":opts.assetBase;
  const root=document.createElement("div");root.id="pepperRun";root.setAttribute("role","dialog");root.setAttribute("aria-label","Pepper Run minigame");
  root.innerHTML='<div class="pr-top"><span class="pr-title">Pepper Run</span><span class="pr-hud" aria-live="polite"></span><button type="button" class="pr-skip">Skip</button></div>'+
-  (HT?'<canvas width="390" height="400" aria-label="The Boy runs Mr. Odell’s side yard at dusk from the van to the back-bedroom window, on the beat, collecting chilies"></canvas>'+
+  (TC?'<canvas width="390" height="400" aria-label="The Boy runs the alley behind the taco shop from the back door to the van, collecting chilies"></canvas>'+
+  '<div class="pr-hint">Alley Run. Pete needs one wax ring and two closet bolts from the van. Get the Boy down the alley: hop the tortilla boxes, clear the loading-dock drops, dodge the rolling dolly, wait out the pigeon, grab the chilies. Arrows/A-D run, Up/W/Space jump (twice in the air), Down drops through the pallet planks, Esc skips.</div>':
+  HT?'<canvas width="390" height="400" aria-label="The Boy runs Mr. Odell’s side yard at dusk from the van to the back-bedroom window, on the beat, collecting chilies"></canvas>'+
   '<div class="pr-hint">Hatch Run. The Boy forgot the new shoe and gasket. Run them from the van to the back-bedroom window, where Pete’s hand is out. The sprinklers pop on beats 1 and 3, and the stinger bar is dry. Hop the hose, wait out the possum, grab the chilies. Arrows/A-D run, Up/W/Space jump (twice in the air), Down drops through the fence planks, Esc skips.</div>':
   HO?'<canvas width="390" height="400" aria-label="The Boy runs a driveway job site to the van at dusk, on the beat of the hold music, collecting chilies"></canvas>'+
   '<div class="pr-hint">Hold, Please. The hold music keeps the beat: tangled cords snap and the mud splashes on beats 1 and 3 (watch the radio light), and the stinger bar is safe. Ride the dolly over the trench, grab the chilies, get to the van. Arrows/A-D run, Up/W/Space jump (twice in the air), Down drops through planks and the pipe rack, Esc skips.</div>':
@@ -199,6 +215,7 @@ function start(opts){opts=opts||{};const L=level(opts.level);const HW=L.theme===
  if(HO){const pr=base.replace(/img\/?$/,"");[["sky","pepperrun/ep5/parallax_sky"],["far","pepperrun/ep5/parallax_far"],["mid","pepperrun/ep5/parallax_mid"],["ground","pepperrun/ep5/tiles_driveway"],["plank","pepperrun/ep5/tiles_platform_e5"],["dolly","pepperrun/ep5/plat_moving_dolly"],["drywall","pepperrun/ep5/drywall_stack"],["rack","pepperrun/ep5/pipe_rack"],["cabinet","pepperrun/ep5/cabinet_boxes"],["snap","pepperrun/ep5/hazard_tangle_snap"],["splash","pepperrun/ep5/hazard_mud_splash"],["mud","pepperrun/ep5/hazard_mud_spill"],["radio","pepperrun/ep5/radio_beep"],["notes","pepperrun/ep5/fx_hold_notes"],["lamp","pepperrun/ep5/stinger_lamp"],["cord","pepperrun/ep5/cord_swing"],["chile","pepperrun/ep5/pickup_chile"],["house","pepperrun/ep5/start_house"],["post","pepperrun/ep5/yard_sign_post"],["sign","brand/ep5_yard_sign_lettered"],["van","pepperrun/ep5/goal_van_dusk"],["door","brand/petin_texas_vandoor_lettered"]].forEach(([k,f])=>{const im=new Image();im.onload=()=>{IM[k]=im;};im.src=pr+f+".png";});}
  if(HW){const pr=base.replace(/img\/?$/,"");[["sky","pepperrun/ep3/parallax_sky"],["far","img/ep3_upgrade/pepperrun/parallax_far"],["mid","img/ep3_upgrade/pepperrun/parallax_mid"],["ground","img/ep3_upgrade/pepperrun/tiles_ground"],["plat","img/ep3_upgrade/pepperrun/tiles_platform"],["wagon","pepperrun/ep3/plat_moving_wagon"],["leaf","pepperrun/ep3/soft_leafpile"],["web","pepperrun/ep3/cobweb_gap"],["jack","pepperrun/ep3/hazard_jackolantern"],["candy","pepperrun/ep3/pickup_chile_candy"],["porch","img/ep3_upgrade/pepperrun/start_porch"],["van","img/ep3_upgrade/pepperrun/goal_van_night"],["sign","brand/petin_texas_sign_lettered"],["tower","brand/petin_texas_tower_decal_lettered"],["door","brand/petin_texas_vandoor_lettered"],["tea","img/boy_pumpkintea"],["grab","img/prop_skeleton_grabber"]].forEach(([k,f])=>{const im=new Image();im.onload=()=>{IM[k]=im;};im.src=pr+f+".png";});}// boySrc: a data URL in self-contained builds
  if(HT){const pr=base.replace(/img\/?$/,"");[["sky","pepperrun/ep6/parallax_sky"],["far","pepperrun/ep6/parallax_far"],["mid","pepperrun/ep6/parallax_mid"],["ground","pepperrun/ep6/tiles_yard"],["fence","pepperrun/ep6/tiles_fence"],["plank","pepperrun/ep6/tiles_platform_e6"],["ac","pepperrun/ep6/ac_condenser"],["cans","pepperrun/ep6/trash_cans"],["bush","pepperrun/ep6/chile_bush"],["spr","pepperrun/ep6/hazard_sprinkler"],["hose","pepperrun/ep6/hazard_hose_coil"],["possum","pepperrun/ep6/hazard_possum_cross"],["possumL","pepperrun/ep6/hazard_possum_cross_l"],["trench","pepperrun/ep6/tiles_trench"],["chile","pepperrun/ep6/pickup_chile"],["van","pepperrun/ep6/start_van_e6"],["mark","pepperrun/ep6/start_van_e6_mark"],["win","pepperrun/ep6/goal_window_dusk"],["glow","pepperrun/ep6/goal_glow"],["shoe","pepperrun/ep6/hud_carry_shoe"]].forEach(([k,f])=>{const im=new Image();im.onload=()=>{IM[k]=im;};im.src=pr+f+".png";});}
+  if(TC){const pr=base.replace(/img\/?$/,"");[["ground","pepperrun/ep7/pr7_tiles_alley"],["plank","pepperrun/ep7/pr7_tiles_platform_e7"],["boxes","pepperrun/ep7/pr7_box_tortilla_stack"],["barrel","pepperrun/ep7/pr7_barrel_grease"],["dolly","pepperrun/ep7/pr7_hazard_dolly"],["pigeon","pepperrun/ep7/pr7_hazard_pigeon"],["chile","pepperrun/ep6/pickup_chile"],["sky","pepperrun/ep7/parallax_sky"],["far","pepperrun/ep7/parallax_far"],["mid","pepperrun/ep7/parallax_mid"],["door","pepperrun/ep7/start_door_e7"],["van","pepperrun/ep7/goal_van_e7"],["mark","pepperrun/ep7/goal_van_e7_mark"]].forEach(([k,f])=>{const im=new Image();im.onload=()=>{IM[k]=im;};im.src=pr+f+".png";});}
  // Ep6 dusk groove: same 96 BPM grid and stinger bars as the hold music, its own chords/melody; crickets on the stinger bars (original, no licensed melody)
  const DUSK={CH:[[45,[55,60,64,67]],[38,[54,57,60,64]],[43,[54,59,62,66]],[43,[54,59,62,67]],[36,[55,59,64,67]],[40,[55,59,62,66]],[45,[55,60,64,67]],[38,[54,57,60,66]]],
   MEL:[[0,76,2],[2,74,1],[3,72,2],[6,69,2],[0,72,1],[1,74,1],[2,76,3],null,[0,79,2],[3,76,1],[4,74,3],null,null,null,null,null,
@@ -228,7 +245,7 @@ function start(opts){opts=opts||{};const L=level(opts.level);const HW=L.theme===
   if(p.buffer>0&&(first||second)){const dbl=!first;p.vy=dbl?JUMP2:JUMP1;p.jumpsLeft=dbl?0:1;p.buffer=0;p.coyote=0;p.grounded=false;p.groundId=null;p.cutArmed=true;}
   else if(!j&&p.cutArmed&&p.vy<0){p.vy*=0.5;p.cutArmed=false;}
   if(down("drop")&&p.grounded&&p.groundId&&M.get(p.groundId)&&M.get(p.groundId).oneWay){p.dropTimer=0.18;p.grounded=false;p.groundId=null;p.y+=3;p.jumpsLeft=2;}
-  if(HT&&p.grounded){const q=possumAt(t);if(p.x+PW>q.x+4&&p.x<q.x+28)p.vx=Math.max(-MAXV*0.4,Math.min(MAXV*0.4,p.vx));}// possum crossing: time cost only
+  if((HT||TC)&&p.grounded){const q=possumAt(t);if(p.x+PW>q.x+4&&p.x<q.x+28)p.vx=Math.max(-MAXV*0.4,Math.min(MAXV*0.4,p.vx));}// possum crossing: time cost only
   p.x+=p.vx*dt;
   R.filter(r=>!r.oneWay).forEach(r=>{if(hit(p.x,p.y,PW,PH,r)){p.x=p.vx>0?r.x-PW:p.vx<0?r.x+r.w:(p.x+PW-r.x<r.x+r.w-p.x?r.x-PW:r.x+r.w);p.vx=0;}});
   const foot=p.y+PH;p.y+=p.vy*dt;let gnd=null;
@@ -237,6 +254,7 @@ function start(opts){opts=opts||{};const L=level(opts.level);const HW=L.theme===
    else if(p.vy>0||foot<=r.y+8){p.y=r.y-PH;p.vy=0;gnd=r;}else{p.y=r.y+r.h;p.vy=0;p.cutArmed=false;}});
   p.grounded=gnd!==null;p.groundId=gnd?gnd.id:null;p.x=Math.max(0,Math.min(L.width-PW,p.x));
   L.coins.forEach(c=>{if(got.has(c.id))return;const dx=p.x+14-c.x,dy=p.y+27-c.y;if(dx*dx+dy*dy<676)got.add(c.id);});
+  if(TC){const d=dollyAt(t);L.hazards[0].x=d.x+4;}// the dolly hazard rides with the dolly
   if(L.hazards&&p.hurt<=0)L.hazards.forEach(h=>{if(p.hurt<=0&&(!h.on||h.on(BEATY?BT:t))&&hit(p.x+4,p.y,PW-8,PH,h)){const back=p.x+PW/2<h.x+h.w/2?-1:1;p.vx=back*MAXV;p.vy=-420;p.grounded=false;p.groundId=null;p.jumpsLeft=1;p.hurt=0.9;bumps++;}});// jack-o'-lantern bump: costs time only
   if(p.y>L.killY)return end({fell:true});
   if(hit(p.x,p.y,PW,PH,L.goal))return end({cleared:true});
@@ -326,6 +344,27 @@ function start(opts){opts=opts||{};const L=level(opts.level);const HW=L.theme===
   L.coins.forEach((c,i)=>{if(got.has(c.id))return;const bob=Math.sin(t*4+i)*4;if(IM.chile)g.drawImage(IM.chile,((Math.floor(t*8)+i)%4)*12,0,12,16,c.x-6,c.y-8+bob,12,16);else{g.fillStyle="#ef4b3a";g.fillRect(c.x-5,c.y-8+bob,10,16);}});}
  function trenches(){if(L._tr)return L._tr;const gs=L.solids.filter(s=>!s.kind&&!s.oneWay).sort((a,b)=>a.x-b.x),out=[];for(let i=1;i<gs.length;i++){const a=gs[i-1],b=gs[i];if(b.x>a.x+a.w&&a.y===b.y)out.push([a.x+a.w,b.x,a.y]);}return (L._tr=out);}// pits between yard sections at the same height
  function possumAt(tt){const P=L.possum;if(!P)return {x:-999,y:0,dir:1};const ph=(tt%P.period)/P.period,u=0.5-0.5*Math.cos(ph*Math.PI*2);return {x:P.x0+(P.x1-P.x0)*u,y:P.y,dir:ph<0.5?1:-1};}
+ function dollyAt(tt){const D=L.dolly;if(!D)return {x:-999,y:0,f:0};const ph=(tt%D.period)/D.period,u=0.5-0.5*Math.cos(ph*Math.PI*2);return {x:D.x0+(D.x1-D.x0)*u,y:D.y,f:Math.floor(tt*8)%2};}
+ function drawTC(){const oy=Math.round(camY*Z),ox=Math.round(camX*Z);
+  g.setTransform(Z,0,0,Z,-Math.round(camX*0.1*Z),-oy);if(IM.sky)for(let x=Math.floor(camX*0.1/380)*380;x<camX*0.1+vw+380;x+=380)g.drawImage(IM.sky,x,0);else{g.fillStyle="#9fd0ea";g.fillRect(camX*0.1-10,0,vw+20,VIEW_H);}// late-morning sky
+  g.setTransform(Z,0,0,Z,-Math.round(camX*0.3*Z),-oy);if(IM.far)for(let x=Math.floor(camX*0.3/380)*380;x<camX*0.3+vw+380;x+=380)g.drawImage(IM.far,x,200);
+  if(IM.mid){g.setTransform(Z,0,0,Z,-Math.round(camX*0.6*Z),-oy);for(let x=Math.floor(camX*0.6/380)*380;x<camX*0.6+vw+380;x+=380)g.drawImage(IM.mid,x,290);}
+  else{g.setTransform(Z,0,0,Z,-Math.round(camX*0.5*Z),-oy);const bx0=Math.floor(camX*0.5/40)*40-40;g.fillStyle="#a8452f";g.fillRect(bx0,250,vw+120,180);g.fillStyle="#7c3324";
+  for(let y=250;y<430;y+=10)g.fillRect(bx0,y,vw+120,1);for(let y=250,r=0;y<430;y+=10,r++)for(let x=bx0+(r%2)*20;x<bx0+vw+120;x+=40)g.fillRect(x,y,1,10);}// fallback brick back wall if parallax_mid fails to load
+  g.setTransform(Z,0,0,Z,-ox,-oy);
+  g.fillStyle="#1e1d21";g.fillRect(0,430,L.width,VIEW_H);// dark loading-dock drop under the asphalt, so the pits never show the sky layer
+  const D0=L.door;if(IM.door)g.drawImage(IM.door,D0.x,D0.y);else{g.fillStyle="#5a3b25";g.fillRect(D0.x+10,D0.y+60,60,100);}// shop back door (step on the asphalt at y 430)
+  L.barrels.forEach(x=>{if(IM.barrel)g.drawImage(IM.barrel,x,398);else{g.fillStyle="#6b6f74";g.fillRect(x,398,24,32);}});
+  const V=L.van;if(IM.van){g.drawImage(IM.van,V.x,V.y);if(IM.mark)g.drawImage(IM.mark,V.x,V.y);}else{g.fillStyle="#e8e4da";g.fillRect(V.x,V.y+20,196,70);}
+  L.solids.forEach(s=>{const r=rectAt(s,t);
+   if(s.kind==="plank"&&IM.plank)tile(IM.plank,r.x,r.x+r.w,r.y,60,14);
+   else if(s.kind==="boxes"&&IM.boxes)g.drawImage(IM.boxes,r.x,r.y);
+   else if(s.kind==="boxes2"&&IM.boxes){g.drawImage(IM.boxes,r.x,r.y);g.drawImage(IM.boxes,r.x,r.y+40);}
+   else if(!s.kind&&IM.ground){tile(IM.ground,r.x,r.x+r.w,r.y,60,40);g.fillStyle="#3b3a3d";g.fillRect(r.x,r.y+40,r.w,Math.max(0,r.h-40));}
+   else{g.fillStyle=r.oneWay?"#b98a4a":s.kind?"#c9a26a":"#4a4a4e";g.fillRect(r.x,r.y,r.w,r.oneWay?6:r.h);}});
+  const d=dollyAt(t);if(IM.dolly)g.drawImage(IM.dolly,d.f*32,0,32,32,d.x,d.y,32,32);else{g.fillStyle="#8a8f96";g.fillRect(d.x,d.y,32,32);}
+  const q=possumAt(t),pf=Math.floor(t*4)%2;if(IM.pigeon){g.save();if(q.dir<0){g.translate(q.x+16,0);g.scale(-1,1);g.drawImage(IM.pigeon,pf*16,0,16,16,0,q.y,16,16);}else g.drawImage(IM.pigeon,pf*16,0,16,16,q.x,q.y,16,16);g.restore();}else{g.fillStyle="#7d8592";g.fillRect(q.x,q.y,16,16);}
+  L.coins.forEach((c,i)=>{if(got.has(c.id))return;const bob=Math.sin(t*4+i)*4;if(IM.chile)g.drawImage(IM.chile,((Math.floor(t*8)+i)%4)*12,0,12,16,c.x-6,c.y-8+bob,12,16);else{g.fillStyle="#ef4b3a";g.fillRect(c.x-5,c.y-8+bob,10,16);}});}
  function drawHT(){const oy=Math.round(camY*Z),ox=Math.round(camX*Z),bt=BT,hf=hazFrameE5(bt);
   g.setTransform(Z,0,0,Z,-Math.round(camX*0.1*Z),-oy);if(IM.sky)for(let x=Math.floor(camX*0.1/380)*380;x<camX*0.1+vw+380;x+=380)g.drawImage(IM.sky,x,0);else{g.fillStyle="#2b2a44";g.fillRect(camX*0.1,0,vw,VIEW_H);}
   g.setTransform(Z,0,0,Z,-Math.round(camX*0.3*Z),-oy);if(IM.far)for(let x=Math.floor(camX*0.3/380)*380;x<camX*0.3+vw+380;x+=380)g.drawImage(IM.far,x,200);
@@ -351,6 +390,7 @@ function start(opts){opts=opts||{};const L=level(opts.level);const HW=L.theme===
   L.coins.forEach((c,i)=>{if(got.has(c.id))return;const bob=Math.sin(t*4+i)*4;if(IM.chile)g.drawImage(IM.chile,((Math.floor(t*8)+i)%4)*12,0,12,16,c.x-6,c.y-8+bob,12,16);else{g.fillStyle="#ef4b3a";g.fillRect(c.x-5,c.y-8+bob,10,16);}});
   if(IM.shoe&&mode==="play")g.drawImage(IM.shoe,Math.round(p.x)+6,Math.round(p.y)-22);}// he is carrying the shoe and gasket
  function draw(){const W=cv.width,H=cv.height;g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;
+  if(TC){drawTC();const ox=Math.round(camX*Z),oy=Math.round(camY*Z);g.setTransform(Z,0,0,Z,-ox,-oy);g.save();drawBoyEtc();return;}
   if(HT){drawHT();const ox=Math.round(camX*Z),oy=Math.round(camY*Z);g.setTransform(Z,0,0,Z,-ox,-oy);g.save();drawBoyEtc();return;}
   if(HO){drawHO();const ox=Math.round(camX*Z),oy=Math.round(camY*Z);g.setTransform(Z,0,0,Z,-ox,-oy);g.save();drawBoyEtc();return;}
   if(AL){drawAL();const ox=Math.round(camX*Z),oy=Math.round(camY*Z);g.setTransform(Z,0,0,Z,-ox,-oy);g.save();drawBoyEtc();return;}
@@ -381,8 +421,8 @@ function start(opts){opts=opts||{};const L=level(opts.level);const HW=L.theme===
   if(mode!=="play"){g.fillStyle="rgba(22,16,31,.78)";g.fillRect(0,0,W,H);g.fillStyle="#fff3e4";const fs=Math.round(Math.min(W/12,34*dpr));g.font="bold "+fs+"px system-ui,sans-serif";g.textAlign="center";g.fillText(msg,W/2,H/2-fs*0.3);g.font=Math.round(fs*0.65)+"px system-ui,sans-serif";g.fillText((HW?"Candy ":"Chilies ")+got.size+"/"+total,W/2,H/2+fs*0.9);if(HW&&mode==="over"&&result&&!result.skipped){const lo=result.band==="low",im=lo?IM.grab:IM.tea,k=Math.max(1,Math.round(fs/14));if(im){const sw=lo?32:40,sh=lo?32:60;g.drawImage(im,0,0,sw,sh,Math.round(W/2-sw*k/2),Math.round(H/2-fs*1.4-sh*k),sw*k,sh*k);}}/* Ep3 ending: pumpkin spice tea, or the skeleton grabber */if(mode==="over"&&!(result&&result.skipped)){g.fillStyle="#d7c07a";g.font=Math.round(fs*0.55)+"px system-ui,sans-serif";g.fillText("Tap to continue",W/2,H/2+fs*1.9);}g.textAlign="left";}
   hud.textContent=(HW?"🍬 ":"🌶 ")+got.size+"/"+total+" · "+Math.max(0,Math.ceil(TIME_LIMIT-t))+"s";}
  function end(o){if(mode!=="play")return;mode="over";if(MU)MU.mute(true);cancelAnimationFrame(raf);
-  result=finish({level:HT?"ep06":HO?"ep05":HW?"ep03":AL?"ep04":"ep02",bumps,chilies:o.skipped?0:got.size,total,fell:!!o.fell,cleared:!!o.cleared,skipped:!!o.skipped,timeUp:!!o.timeUp,secs:Math.round(t*10)/10});
-  msg=o.skipped?"Skipped":o.fell?(HT?"Into the flower bed!":HO?"Into the trench!":HW?"Into the leaf pile!":AL?"Down the drain gap!":"Into the hedge!"):o.cleared?(result.fullClear?"Full clear!":"Made it to the van"):"Time's up";draw();
+  result=finish({level:TC?"ep07":HT?"ep06":HO?"ep05":HW?"ep03":AL?"ep04":"ep02",bumps,chilies:o.skipped?0:got.size,total,fell:!!o.fell,cleared:!!o.cleared,skipped:!!o.skipped,timeUp:!!o.timeUp,secs:Math.round(t*10)/10});
+  msg=o.skipped?"Skipped":o.fell?(TC?"Off the loading dock!":HT?"Into the flower bed!":HO?"Into the trench!":HW?"Into the leaf pile!":AL?"Down the drain gap!":"Into the hedge!"):o.cleared?(result.fullClear?"Full clear!":"Made it to the van"):"Time's up";draw();
   if(!o.skipped){const a=document.createElement("a");a.className="pr-merch";a.href=opts.merchLink||MERCH_LINK;a.target="_blank";a.rel="noopener";a.textContent="Get the Merch";const pad=root.querySelector(".pr-pad");if(pad){pad.style.height=pad.offsetHeight+"px";pad.style.justifyContent="center";pad.style.alignItems="center";for(const c of pad.children)c.style.display="none";pad.appendChild(a);}else{const hint=root.querySelector(".pr-hint");root.insertBefore(a,hint);}/* merch takes the d-pad slot (the pad is not needed on the summary), so the canvas keeps its size */fit();[camX,camY]=camClamp(camX,camY);draw();}// no camera snap at the end
   if(o.skipped){close();return;}
   // result summary waits for a tap, click or key (not a timer). The input that ended the run is ignored for 300 ms.

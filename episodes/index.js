@@ -11,5 +11,6 @@ window.EPISODES_INDEX=[
  {id:"ep04",file:"episodes/ep04.js",title:"No Hot Water",week:4,release:"2026-11-06T08:00-06:00"}, // released Nov 6, 2026, 08:00 CT
  {id:"ep05",file:"episodes/ep05.js",title:"Hold, Please",week:5,release:"2026-11-11T08:00-06:00"},
  {id:"ep06",file:"episodes/ep06.js",title:"Catty-Corner",week:6,release:"2026-11-30T08:00-06:00"}, // unlocks Nov 30, 2026, 08:00 CT (Piquin, Nov 29)
+ {id:"ep07",file:"episodes/ep07.js",title:"The Ride-Along",week:7,release:"2026-12-09T08:00-06:00"}, // unlocks Dec 9, 2026, 08:00 CT (Piquin, Dec 5)
  {id:"ep99",file:"episodes/ep99.js",title:"Framework Stub",week:99,release:"2099-01-01",stub:true}
 ];
