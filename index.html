@@ -24,7 +24,9 @@
 *{box-sizing:border-box;margin:0}
 html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
 body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
-#app{max-width:440px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:100vh;min-height:100dvh}
+/* overflow-x:clip so the ±6px shake on #shakeRoot cannot grow document scrollWidth on phone (full-bleed #app). */
+#app{max-width:440px;margin:0 auto;padding:12px;min-height:100vh;min-height:100dvh;overflow-x:clip}
+#shakeRoot{display:flex;flex-direction:column;gap:10px;width:100%;min-height:calc(100vh - 24px);min-height:calc(100dvh - 24px)}
 header{display:flex;align-items:center;gap:8px}
 header h1{font-size:1.1rem;letter-spacing:.08em;color:var(--good);flex:1}
 .iconbtn{min-width:44px;min-height:44px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;font-size:1.1rem}
@@ -79,7 +81,7 @@ button.choice .hint{display:block;font-size:.75rem;color:var(--warn);margin-top:
 button:focus-visible{outline:3px solid var(--good);outline-offset:2px}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:420px;width:calc(100% - 24px);background:#0d0b08;border:2px solid var(--good);border-radius:10px;padding:12px;font-size:.9rem;display:none;z-index:20}
 #toast b{color:var(--good)}
-#app.shake{animation:shake .35s linear}
+#shakeRoot.shake{animation:shake .35s linear}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 .end h2{color:var(--good);font-size:1.4rem;margin-bottom:6px}
 .end h3{font-size:.9rem;color:var(--warn);margin:12px 0 6px}
@@ -166,6 +168,7 @@ body.panelOpen #app{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   <div id="epGrid"></div>
 </div>
 <div id="app" class="is-hidden">
+  <div id="shakeRoot">
   <header><h1>TRAP FULL</h1><button type="button" class="iconbtn muteBtn" id="mute" aria-label="Mute">🔊</button><button type="button" class="iconbtn" id="homeBtn" aria-label="Episode select">☰</button><button type="button" class="iconbtn" id="restartBtn" aria-label="Restart">↺</button></header>
   <div id="epTitle"></div>
   <div class="meters">
@@ -177,6 +180,7 @@ body.panelOpen #app{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   <div class="card" id="text"></div>
   <div id="choices"></div>
   <footer id="foot"></footer>
+  </div>
 </div>
 <div id="toast" role="status"></div>
 <div id="debug"></div>
@@ -734,7 +738,7 @@ function toastClear(){const t=$("toast"),c=$("choices");if(t.style.display!=="bl
 function toast(html,ms){toastQ.push([html,ms||2500]);if($("toast").style.display!=="block")showNextToast();}
 function clearToasts(){toastQ=[];clearTimeout(toastTimer);const t=$("toast");if(t)t.style.display="none";document.body.classList.remove("toastPad");}
 $("toast").addEventListener("click",showNextToast);
-function shake(){const a=$("app");a.classList.remove("shake");void a.offsetWidth;a.classList.add("shake");}
+function shake(){const a=$("shakeRoot")||$("app");a.classList.remove("shake");void a.offsetWidth;a.classList.add("shake");}
 function tokenName(key){const t=EP&&EP.tokens&&EP.tokens[key];if(t){for(let i=0;i<t.length;i++)if(st.P>=t[i][0])return t[i][1];return t[t.length-1][1];}
  if(key==="kevin")return st.P>=70?"Kevin Ray Jr.":st.P>=40?"Kevin Ray":"Kevin";return key;}
 function boyName(){return (hashStr(st&&st.seed||"")&1)?"Youngster":"Boy";}
@@ -855,12 +859,18 @@ function present(ev){const msgs=[];ev.forEach(e=>{
  if(e.type==="santo")msgs.push(sub(e.text));// own type: never suppresses the scene's random event roll
  if(e.type==="drift"){msgs.push(sub((e.alt&&EP.driftAlt&&EP.driftAlt.text)||EP.driftText||"(+Pressure)"));playSfx("gurgle_small");}});
  clearToasts();msgs.forEach(m=>toast(m,m.indexOf("Pete says")>=0?4500:2200));}
+// Double-tap / double-click guard: a second tap in the same spot after render would hit the next scene's
+ // choice at the same screen position. Ignore choice taps for a short window after a successful pick.
+ // Single source of truth on window so ?test=1 helpers / Playwright can clear it for scripted picks.
+window.__TRAP_CHOICE_GUARD_UNTIL=0;
 function choose(i,pr){const sc=sceneById[st.scene];let c=sc&&sc.choices&&sc.choices[i];if(!c||!meets(c.requires,st)||(c.showIf&&!meets(c.showIf,st)))return;
  if(pepperActive&&pr===undefined)return;// no choice taps/keys while the minigame is open
+ if(pr===undefined&&Date.now()<(window.__TRAP_CHOICE_GUARD_UNTIL||0))return;
  if(pr===undefined&&isPepperChoice(i)&&window.PepperRun){const tok=++pepperTok,sc0=st.scene;pepperActive=true;clockTick();
   const ok=window.PepperRun.start({merchLink:TITLE_MERCH_LINK,level:pepperHook().level,muted:!!(META&&META.muted),forceResult:params.get("pepperResult"),onDone:r=>{if(tok!==pepperTok||!pepperActive)return;pepperActive=false;if(!st||st.scene!==sc0)return;choose(i,r||{skipped:true});}});
   if(ok===false)pepperActive=false;return;}
  if(pr){pepperAdj=pr;if(pr.fullClear){st.pepperJar=(st.pepperJar||0)+1;if(!DEBUG){META.pepperJar=(META.pepperJar||0)+1;saveMeta();}}window.__pepperLast=pr;}
+ if(pr===undefined)window.__TRAP_CHOICE_GUARD_UNTIL=Date.now()+400;
  clockTick();const ev=[];applyChoice(st,c,ev,i);playSfx(c.sfx||"click");present(ev);
  const s2=sceneById[st.scene];
  if(s2&&s2.end){clockStop();finishRun(s2);if(!st.panel)endSting();}
@@ -1279,8 +1289,9 @@ window.__TRAP_TEST=params.get("test")==="1"?{
  setForceEvents:function(ids){if(!st)return;st.forceEv=(Array.isArray(ids)?ids:[]).filter(function(x){return typeof x==="string";}).slice();},
  mute:function(){META.muted=true;try{Object.values(audioEls).forEach(function(a){a.pause();});}catch(e){}},
  artHas:function(name){return ART_AVAILABLE.indexOf(name)>=0;},
+ clearChoiceGuard:function(){window.__TRAP_CHOICE_GUARD_UNTIL=0;},
  // freshState accepts the verifier seed VERIFY1. A ?seed= in the URL must be 6 characters, so the suite does not use that.
- startRun:function(epId,seed,ids){if(!epOf(epId))return null;useEpisode(epId);pepperAdj=null;pepperActive=false;lastResult=null;
+ startRun:function(epId,seed,ids){if(!epOf(epId))return null;useEpisode(epId);pepperAdj=null;pepperActive=false;lastResult=null;window.__TRAP_CHOICE_GUARD_UNTIL=0;
   st=freshState(seed||"VERIFY1");if(ids&&ids.length)st.forceEv=ids.filter(function(x){return typeof x==="string";}).slice();
   var ev=[];enterScene(st,st.scene,ev);META.muted=true;try{Object.values(audioEls).forEach(function(a){a.pause();});}catch(e){}
   started=true;screen("game");clockStart();render();return st.seed;}
